@@ -1,0 +1,77 @@
+%% FIR FILTRE TASARIMI VE ANALIZI
+
+clc
+clear
+close all
+
+%% 1. Ornekleme Frekansi
+Fs = 1000;              
+
+%% 2. Zaman Ekseni
+t = 0:1/Fs:1;          
+
+%% 3. Giris Sinyali (50 Hz + 200 Hz)
+x = sin(2*pi*50*t) + sin(2*pi*200*t);
+
+%% 4. Giris Sinyali Grafigi 
+figure
+plot(t,x)
+xlim([0 0.1])          
+grid on
+title('Giris Sinyali (0 - 0.1 s)')
+xlabel('Zaman (s)')
+ylabel('Genlik')
+
+%% 5. FIR Filtre Parametreleri
+Fc = 100;               
+N  = 40;                
+Wn = Fc/(Fs/2);        
+
+%% 6. FIR Filtre Tasarimi 
+h = fir1(N, Wn, 'low');
+
+%% 7. FIR Filtre Durtu Yaniti
+figure
+stem(h)
+grid on
+title('FIR Filtre Durtu Yaniti')
+xlabel('n')
+ylabel('h[n]')
+
+%% 8. FIR Filtre Frekans Tepkisi
+figure
+freqz(h,1,1024,Fs)
+
+%% 9. Filtreyi Sinyale Uygulama
+y = filter(h,1,x);
+
+%% 10. Zaman Alaninda Giris - Cikis Karsilastirma 
+figure
+
+subplot(2,1,1)
+plot(t,x)
+xlim([0 0.1])
+title('Giris Sinyali (0 - 0.1 s)')
+grid on
+
+subplot(2,1,2)
+plot(t,y)
+xlim([0 0.1])
+title('FIR Filtre Cikisi (0 - 0.1 s)')
+grid on
+
+%% 11. Frekans Alaninda Karsilastirma 
+X = abs(fft(x));
+Y = abs(fft(y));
+f = linspace(0,Fs,length(X));
+
+figure
+plot(f,X,'r')
+hold on
+plot(f,Y,'b')
+xlim([0 300])
+grid on
+legend('Giris','Cikis')
+title('Frekans Alaninda FIR Filtre Etkisi')
+xlabel('Frekans (Hz)')
+ylabel('Genlik')
